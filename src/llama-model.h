@@ -853,6 +853,11 @@ struct llama_model {
     struct ggml_tensor * output_b        = nullptr;
     struct ggml_tensor * output_norm_enc = nullptr;
 
+    struct ggml_tensor * reas_gate_neg_a   = nullptr;
+    struct ggml_tensor * reas_gate_dt_in   = nullptr;
+    struct ggml_tensor * reas_gate_delta_w = nullptr;
+    struct ggml_tensor * reas_gate_delta_b = nullptr;
+
     // NextN/MTP model-level projections
     struct ggml_tensor * nextn_proj_pre  = nullptr;
     struct ggml_tensor * nextn_proj_post = nullptr;

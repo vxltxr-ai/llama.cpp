@@ -49,6 +49,8 @@ static llama_model * llama_model_mapping(llm_arch arch, const llama_model_params
             return new llama_model_llama(params);
         case LLM_ARCH_LLAMA4:
             return new llama_model_llama4(params);
+        case LLM_ARCH_VXTRAL_LOOPUS:
+            return new llama_model_vxtral_loopus(params);
         case LLM_ARCH_LLAMA_EMBED:
             return new llama_model_llama_embed(params);
         case LLM_ARCH_MAINCODER:
@@ -3778,6 +3780,7 @@ llama_rope_type llama_model_rope_type(const llama_model * model) {
         case LLM_ARCH_LLAMA:
         case LLM_ARCH_LLADA:
         case LLM_ARCH_LLAMA4:
+        case LLM_ARCH_VXTRAL_LOOPUS:
         case LLM_ARCH_DECI:
         case LLM_ARCH_BAICHUAN:
         case LLM_ARCH_INTERNLM2:
