@@ -234,6 +234,7 @@ static const std::map<llm_kv, const char *> LLM_KV_NAMES = {
     { LLM_KV_REASONING_LAYER_COUNT,             "%s.reasoning_layer_count"             },
     { LLM_KV_DECODER_LAYER_COUNT,               "%s.decoder_layer_count"               },
     { LLM_KV_REASONING_STEPS,                   "%s.reasoning_steps"                   },
+    { LLM_KV_REASONING_GATE_DT_RANK,            "%s.reasoning.gate_dt_rank"        },
     { LLM_KV_LEADING_DENSE_BLOCK_COUNT,         "%s.leading_dense_block_count"         },
     { LLM_KV_ATTN_RES_BLOCK_SIZE,               "%s.attn_res.block_size"               },
     { LLM_KV_ACTIVATION_SITU_BETA,              "%s.activation.situ_beta"              },

@@ -7,11 +7,30 @@ void llama_model_vxtral_loopus::load_arch_hparams(llama_model_loader & ml) {
     ml.get_key(LLM_KV_DECODER_LAYER_COUNT,   hparams.n_dec_layers);
     ml.get_key(LLM_KV_REASONING_STEPS,       hparams.n_reas_steps);
 
+    const bool has_dt_rank = ml.get_key(LLM_KV_REASONING_GATE_DT_RANK, hparams.n_reas_gate_dt_rank, false);
+    if (!has_dt_rank && hparams.n_reas_layers > 0 && hparams.n_reas_steps > 0) {
+        hparams.n_reas_gate_dt_rank = 192;
+    }
+
     const uint32_t n_phys = hparams.n_enc_layers + hparams.n_reas_layers + hparams.n_dec_layers;
-    GGML_ASSERT(n_phys == hparams.n_layer_all);
+    if (n_phys != hparams.n_layer_all) {
+        throw std::runtime_error(
+            "vxtral_loopus: physical layer count (" + std::to_string(n_phys) +
+            ") != n_layer_all (" + std::to_string(hparams.n_layer_all) + ")"
+        );
+    }
 
     const uint32_t n_kv_slots = hparams.n_enc_layers + hparams.n_reas_steps * hparams.n_reas_layers + hparams.n_dec_layers;
-    GGML_ASSERT(n_kv_slots <= LLAMA_MAX_LAYERS);
+    if (n_kv_slots > LLAMA_MAX_LAYERS) {
+        throw std::runtime_error(
+            "vxtral_loopus: KV slot count (" + std::to_string(n_kv_slots) +
+            ") exceeds LLAMA_MAX_LAYERS (" + std::to_string(LLAMA_MAX_LAYERS) + ")"
+        );
+    }
+
+    if (hparams.n_reas_layers > 0 && hparams.n_reas_steps > 0 && hparams.n_reas_gate_dt_rank == 0) {
+        throw std::runtime_error("vxtral_loopus: reasoning gate dt_rank must be > 0");
+    }
 
     for (uint32_t kv_il = n_phys; kv_il < n_kv_slots; ++kv_il) {
         hparams.n_head_arr[kv_il]    = hparams.n_head_arr[0];
@@ -45,7 +64,7 @@ void llama_model_vxtral_loopus::load_arch_tensors(llama_model_loader &) {
         layer.ffn_up   = create_tensor(tn(LLM_TENSOR_FFN_UP,   "weight", i), {n_embd, n_ff}, 0);
     }
 
-    const int64_t n_dt_rank = 192;
+    const int64_t n_dt_rank = static_cast<int64_t>(hparams.n_reas_gate_dt_rank);
     reas_gate_neg_a   = create_tensor(tn(LLM_TENSOR_REAS_GATE_NEG_A),            {n_embd}, 0);
     reas_gate_dt_in   = create_tensor(tn(LLM_TENSOR_REAS_GATE_DT_IN,   "weight"), {n_embd, n_dt_rank}, 0);
     reas_gate_delta_w = create_tensor(tn(LLM_TENSOR_REAS_GATE_DELTA_W, "weight"), {n_dt_rank, n_embd}, 0);

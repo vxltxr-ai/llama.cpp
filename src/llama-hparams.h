@@ -77,6 +77,7 @@ struct llama_hparams {
     uint32_t n_reas_layers = 0;
     uint32_t n_dec_layers  = 0;
     uint32_t n_reas_steps  = 0;
+    uint32_t n_reas_gate_dt_rank = 0;
 
     // granite-switch: index of the single-head "router" KV layer that encodes
     // per-token adapter selection. -1 when the model has no such layer.
